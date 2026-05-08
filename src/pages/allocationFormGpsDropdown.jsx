@@ -1,45 +1,45 @@
-import { useState } from "react";
-function AllocationForm({ type }) {
-  const salesList = ["Sales A", "Sales B", "Sales C"];
-  const technicianList = ["Tech 1", "Tech 2", "Tech 3"];
-  
+function AllocationForm({ type, selectedUserId, setSelectedUserId }) {
+  // ✅ JWT token se user info nikalo
+  const getTokenUser = () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+      const payload = JSON.parse(atob(token.split(".")[1]));
+      return {
+        id: payload.id,
+        name: payload.employee_id?.name || "Current User",
+        email: payload.employee_id?.email || "",
+      };
+    } catch {
+      return null;
+    }
+  };
+
+  const tokenUser = getTokenUser();
 
   if (!type) return null;
 
   return (
-    <div className="mt-4">
-      
-      {/* Sales Dropdown */}
-      {type === "sales" && (
+    <div className="mt-2">
+      {(type === "sales" || type === "technician") && (
         <div className="flex flex-col gap-2">
           <label className="text-gray-600 font-medium">
-            Select Sales Representative
+            {type === "sales" ? "Select Sales Representative" : "Select Technician"}
           </label>
-          <select className="border px-4 py-2 rounded-lg">
-            <option value="">Select Sales</option>
-            {salesList.map((item, i) => (
-              <option key={i}>{item}</option>
-            ))}
+          <select
+            value={selectedUserId}
+            onChange={(e) => setSelectedUserId(e.target.value)}
+            className="border px-4 py-2 rounded-lg w-full"
+          >
+            <option value="">-- Select User --</option>
+            {tokenUser && (
+              <option value={tokenUser.id}>
+                {tokenUser.name} — {tokenUser.email}
+              </option>
+            )}
           </select>
         </div>
       )}
-
-      {/* Technician Dropdown */}
-      {type === "technician" && (
-        <div className="flex flex-col gap-2">
-          <label className="text-gray-600 font-medium">
-            Select Technician
-          </label>
-          <select className="border px-4 py-2 rounded-lg">
-            <option value="">Select Technician</option>
-            {technicianList.map((item, i) => (
-              <option key={i}>{item}</option>
-            ))}
-          </select>
-        </div>
-      )}        
     </div>
-    
   );
 }
 

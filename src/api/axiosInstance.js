@@ -3,8 +3,8 @@ import { tokenService } from "../services/token.services";
 
 // Create instance
 const api = axios.create({
-  baseURL: "http://localhost:3006",
-  withCredentials: true,
+  baseURL: "",  // Vite proxy use karega
+  withCredentials: false,  // ✅ false karo
   headers: {
     "Content-Type": "application/json",
   },
@@ -52,7 +52,7 @@ api.interceptors.response.use(
          const refreshToken = tokenService.getRefreshToken();
         // Refresh token call
         const res = await axios.post(
-          "http://localhost:3006/api/v1/auth/tenant/refresh",
+          "http://localhost:5000/api/v1/auth/tenant/refresh",
           { refreshToken },
           { withCredentials: true }
         );
