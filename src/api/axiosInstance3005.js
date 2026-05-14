@@ -8,10 +8,18 @@ if (window.location.port === "5173") {
   baseURL = "http://localhost:3006";
 }*/}
 // Create instance
+// const api = axios.create({
+//   baseURL: "http://localhost:5000",
+//  //baseURL,
+//   withCredentials: true,
+//   headers: {
+//     "Content-Type": "application/json",
+//   },
+// });
+
 const api = axios.create({
-  baseURL: "http://localhost:3005",
- //baseURL,
-  withCredentials: true,
+  baseURL: "",  // Vite proxy use karega
+  withCredentials: true,  // ✅ false karo
   headers: {
     "Content-Type": "application/json",
   },
@@ -59,7 +67,7 @@ api.interceptors.response.use(
          const refreshToken = tokenService.getRefreshToken();
         // Refresh token call
         const res = await axios.post(
-          "http://localhost:3006/api/v1/auth/tenant/refresh",
+          "api/v1/auth/tenant/refresh",
           { refreshToken },
           { withCredentials: true }
         );
