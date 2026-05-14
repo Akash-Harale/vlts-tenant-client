@@ -3,7 +3,7 @@ import { tokenService } from "../services/token.services";
 
 // Create instance
 const api = axios.create({
-  baseURL: "",  // Vite proxy use karega
+  baseURL: import.meta.env.VITE_API_BASE_URL,  // Vite proxy use karega
   withCredentials: false,  // ✅ false karo
   headers: {
     "Content-Type": "application/json",
@@ -47,9 +47,9 @@ api.interceptors.response.use(
     // Example: Handle 401 Unauthorized (Token expired)
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
-      
+
       try {
-         const refreshToken = tokenService.getRefreshToken();
+        const refreshToken = tokenService.getRefreshToken();
         // Refresh token call
         const res = await axios.post(
           "http://localhost:5000/api/v1/auth/tenant/refresh",
@@ -59,16 +59,16 @@ api.interceptors.response.use(
 
         const newAccessToken = res.data.accessToken;
         tokenService.setTokens(
-                  newAccessToken,
-                  response.data.refreshToken
-                );
+          newAccessToken,
+          response.data.refreshToken
+        );
 
         // Retry original request
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
 
       } catch (err) {
-       // console.log("Refresh failed");
+        // console.log("Refresh failed");
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
         window.location.href = "/";
